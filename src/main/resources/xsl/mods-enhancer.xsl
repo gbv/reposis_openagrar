@@ -151,11 +151,19 @@
   <xsl:template match="mods:extension" mode="mods2mods">
     <mods:extension>
       <xsl:copy-of select="@*" />
-      <xsl:apply-templates select="*" />
+      <xsl:apply-templates select="*" mode="mods2mods.extension" />
     </mods:extension>
   </xsl:template>
-  
-  <xsl:template match="journalMetrics/metric[@type='JCR']/value" >
+
+  <!-- copy foreign content of mods:extension unchanged (own mode, so no default mode identity template leaks into
+       stylesheets that include this one) -->
+  <xsl:template match="@*|node()" mode="mods2mods.extension">
+    <xsl:copy>
+      <xsl:apply-templates select="@*|node()" mode="mods2mods.extension" />
+    </xsl:copy>
+  </xsl:template>
+
+  <xsl:template match="journalMetrics/metric[@type='JCR']/value" mode="mods2mods.extension">
     <value>
       <xsl:copy-of select="@*" />
       <xsl:variable name="decrypturi" select="concat('crypt:decrypt:jcr:',.)"/>
